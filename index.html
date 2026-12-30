@@ -56,6 +56,9 @@
     .grad { background: linear-gradient(90deg, #FFE27A 0%, #FFB938 60%, #FF8A3D 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .sub { font-size: clamp(16px, 1.8vw, 19px); color: #C9D2EE; max-width: 560px; margin-bottom: 26px; }
     .sub strong { color: var(--text); }
+    .free { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text); background: rgba(255,216,77,0.12); border: 1px solid rgba(255,216,77,0.4); border-radius: 10px; padding: 9px 14px; margin: -8px 0 20px; }
+    .free span { color: var(--yellow); font-weight: 800; }
+    .free em { font-style: normal; }
     .sign { margin-top: 18px; font-size: 14px; color: var(--muted); }
     .sign strong { color: var(--text); }
 
@@ -129,14 +132,13 @@
         <span class="eyebrow">Para donos de clínica odontológica de 1 a 5 cadeiras</span>
         <h1>Comece janeiro fechando os tratamentos que você <span class="grad">já avaliou</span> em 2026.</h1>
         <p class="sub">Sua clínica não precisa de mais paciente novo. Precisa ir buscar quem já sentou na sua cadeira e disse "vou pensar". <strong>Deixe seu WhatsApp e meu time te chama ainda hoje para reativar os orçamentos parados na sua clínica.</strong></p>
+        <div class="free"><span>✓</span><em>Diagnóstico comercial <strong>gratuito</strong> de 45 minutos</em></div>
         <div class="form-card" id="form">
           <form id="lead-form" novalidate>
             <label for="nome">Seu nome</label>
             <input id="nome" name="nome" type="text" autocomplete="name" placeholder="Como você gosta de ser chamado">
             <label for="whatsapp">WhatsApp com DDD</label>
             <input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="(21) 99999-9999">
-            <label for="email">Seu melhor e-mail</label>
-            <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@clinica.com.br">
             <button class="btn" type="submit" id="send">Quero reativar meus orçamentos</button>
             <div class="err" id="err" aria-live="polite"></div>
             <p class="fine">Cadastros depois das 19h recebem contato na manhã seguinte. Seus dados não são compartilhados.</p>
@@ -194,9 +196,9 @@
       <h2>Como funciona</h2>
       <p class="lead">Simples. Você não ganha mais uma tarefa. <strong>Quem vai atrás é a gente.</strong></p>
       <div class="steps">
-        <div class="step"><div class="num">1</div><h3>Você deixa seu contato</h3><p>Leva 20 segundos. Nome, WhatsApp e e-mail.</p></div>
-        <div class="step"><div class="num">2</div><h3>Meu time te chama hoje</h3><p>No WhatsApp, para entender a sua clínica e marcar o diagnóstico.</p></div>
-        <div class="step"><div class="num">3</div><h3>A gente abre a gaveta</h3><p>Calcula quanto está parado e mostra o caminho para trazer esses pacientes de volta para a sua cadeira.</p></div>
+        <div class="step"><div class="num">1</div><h3>Você deixa seu contato</h3><p>Leva 10 segundos. Só nome e WhatsApp.</p></div>
+        <div class="step"><div class="num">2</div><h3>Meu time te chama hoje</h3><p>No WhatsApp, para entender a sua clínica e marcar o seu diagnóstico gratuito.</p></div>
+        <div class="step"><div class="num">3</div><h3>A gente abre a gaveta</h3><p>Em 45 minutos, sem custo, a gente calcula quanto está parado e mostra o caminho para trazer esses pacientes de volta para a sua cadeira.</p></div>
       </div>
       <div class="cta-box"><a href="#form" class="btn">Quero reativar meus orçamentos</a></div>
     </div>
@@ -261,16 +263,15 @@
 
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const nome = f.nome.value.trim(), whatsapp = zap.value.trim(), email = f.email.value.trim();
+      const nome = f.nome.value.trim(), whatsapp = zap.value.trim();
       if (!nome) { err.textContent = "Coloque o seu nome."; f.nome.focus(); return; }
       if (whatsapp.replace(/\D/g, "").length < 10) { err.textContent = "Coloque o WhatsApp com DDD."; zap.focus(); return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = "Confira o e-mail."; f.email.focus(); return; }
 
       const btn = document.getElementById("send");
       btn.disabled = true; btn.textContent = "Enviando...";
       try {
         await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors",
-          body: JSON.stringify({ kind: "captura", leadId, utm, answers: { nome, whatsapp, email } }) });
+          body: JSON.stringify({ kind: "captura", leadId, utm, answers: { nome, whatsapp } }) });
       } catch (e) {}
       try { fbq("track", "Lead", { content_name: "lp-janeiro", content_category: "captura" }, { eventID: leadId }); } catch (e) {}
 
